@@ -1,0 +1,12 @@
+[Unit]
+Description=vault-guard encrypted backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Run as the user that owns the key file, the deploy key and the paths to back up
+User=backup
+ExecStart=/opt/vault-guard/vault-guard.sh --config /opt/vault-guard/vault-guard.conf
+Nice=10
+IOSchedulingClass=idle

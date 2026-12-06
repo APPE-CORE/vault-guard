@@ -1,0 +1,2 @@
+# Nightly backup at 03:30 (server local time)
+30 3 * * * /opt/vault-guard/vault-guard.sh --config /opt/vault-guard/vault-guard.conf >> "$HOME/.local/state/vault-guard/backup.log" 2>&1

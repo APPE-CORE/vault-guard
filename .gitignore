@@ -1,0 +1,4 @@
+vault-guard.conf
+notify.env
+*.gpg
+*.log

@@ -1,0 +1,58 @@
+# vault-guard configuration (bash syntax, sourced by vault-guard.sh)
+# Copy to vault-guard.conf and adjust.
+
+# Label used in archive names and alerts (defaults to the short hostname)
+NAME="my-server"
+
+# Files and directories to back up (absolute paths). Missing paths are skipped with a warning.
+BACKUP_PATHS=(
+  "/etc/nginx"
+  "/opt/stacks"
+  "$HOME/scripts"
+)
+
+# tar --exclude patterns
+EXCLUDES=(
+  "*.log"
+  "*/.git"
+  "*/node_modules"
+  "*/__pycache__"
+  "*/cache/*"
+)
+
+# Entries that must be present in every archive, or the run fails (matched with grep against `tar -t`)
+REQUIRED_ENTRIES=(
+  "snap/files.tar"
+)
+
+# Executable *.sh scripts run before archiving; each writes artefacts into "$SNAP"
+HOOKS_DIR="/opt/vault-guard/hooks.d"
+
+# Symmetric encryption key: a file containing one long random line (chmod 600)
+KEY_FILE="$HOME/.config/vault-guard/secret"
+
+# Private git repository receiving the encrypted archives
+GIT_REMOTE="git@github.com:YOUR_USER/YOUR_PRIVATE_BACKUP_REPO.git"
+GIT_BRANCH="main"
+GIT_SSH_KEY="$HOME/.ssh/vault-guard-deploy"   # deploy key with write access, empty = default ssh
+
+# Rotation
+DAILY_KEEP=7
+WEEKLY_KEEP=4
+WEEKLY_DAY=7          # ISO weekday for weekly copies (7 = Sunday)
+
+# Compression level (1-19) and size ceiling (GitHub rejects files > 100 MB)
+ZSTD_LEVEL=19
+MAX_SIZE_MB=95
+
+# Local state (working copy, LAST_OK / LAST_FAILED markers)
+STATE_DIR="$HOME/.local/state/vault-guard"
+
+# Optional Telegram alerts (failure + weekly OK). See notify.env.example.
+NOTIFY_ENV="$HOME/.config/vault-guard/notify.env"
+NOTIFY_WEEKLY_OK=1
+
+# Extra plain files copied next to the archives in the repo (e.g. a restore guide)
+EXTRA_REPO_FILES=(
+  "/opt/vault-guard/RESTORE.md"
+)
